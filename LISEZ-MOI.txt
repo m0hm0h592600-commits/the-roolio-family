@@ -1,0 +1,28 @@
+THE ROOLIO FAMILY — BASE DE RECONSTRUCTION
+==========================================
+
+Ce dossier est une première base de site en noir et rouge, adaptée au mobile.
+IMPORTANT : le lien d'origine n'a pas pu être consulté. Cette version est donc
+une maquette fonctionnelle de départ, pas une copie vérifiée à l'identique.
+Les rubriques précises de l'ancien tableau de bord restent à identifier.
+
+MISE EN LIGNE GRATUITE
+1. Crée un dépôt GitHub public.
+2. Envoie tous les fichiers de ce dossier à la racine du dépôt.
+3. Dans Settings > Pages, choisis Deploy from a branch, puis main et / (root).
+4. Enregistre. GitHub Pages publiera le site.
+
+ACTIVER LES VRAIS COMPTES (Supabase)
+1. Crée un projet sur https://supabase.com (offre gratuite selon limites en vigueur).
+2. Dans Project Settings > API, copie Project URL et anon/public key.
+3. Remplace SUPABASE_URL et SUPABASE_ANON_KEY dans assets/app.js.
+4. Dans Authentication > URL Configuration, ajoute l'URL GitHub Pages du site
+   dans Site URL et Redirect URLs.
+5. Pour permettre les inscriptions, vérifie les réglages Authentication > Providers.
+
+Sans ces paramètres, le formulaire ne crée pas de comptes réels. Ne publie jamais
+la clé service_role. La clé anon/public peut être utilisée côté navigateur avec
+des règles RLS adaptées.
+
+Pour une reproduction fidèle, il faudra encore les captures ou une description
+des rubriques, car le site d'origine n'a pas été accessible lors de la création.
