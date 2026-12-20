@@ -1,6 +1,6 @@
 // Configuration Supabase : renseigne ces deux valeurs pour activer les vrais comptes.
 const SUPABASE_URL = sb_publishable_YeG-haSyd1HT2EMdXioGHg_J0-4fsBJ";
-const SUPABASE_ANON_KEY = sb_secret_eTFGDAQy8l6xSrIq4pwEmA_6iOLe69n";
+const SUPABASE_ANON_KEY = sb_publishable_YeG-haSyd1HT2EMdXioGHg_J0-4fsBJ";
 const configured = !SUPABASE_URL.includes("VOTRE-PROJET") && !SUPABASE_ANON_KEY.includes("VOTRE_CLE");
 const client = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const $ = (id) => document.getElementById(id);
