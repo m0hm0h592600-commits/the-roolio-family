@@ -1,7 +1,83 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Roolio Family</title><link rel="stylesheet" href="assets/style.css"></head>
-<body class="auth-page"><main class="auth-shell"><a class="brand" href="index.html"><span class="brand-mark">RF</span><span>THE ROOLIO <b>FAMILY</b></span></a>
-<section class="auth-card"><p class="eyebrow">ESPACE MEMBRES</p><h1>Bienvenue dans la famille.</h1><p class="muted">Connecte-toi pour accéder à ton espace personnel.</p>
-<div class="tabs"><button class="tab active" data-tab="login">Connexion</button><button class="tab" data-tab="signup">Inscription</button></div>
-<form id="auth-form"><label for="email">Adresse e-mail</label><input id="email" type="email" placeholder="nom@exemple.com" required><label for="password">Mot de passe</label><input id="password" type="password" placeholder="••••••••" minlength="6" required><button class="btn primary full" type="submit" id="submit-btn">Se connecter</button><p id="auth-message" class="form-message" aria-live="polite"></p></form>
-<p class="tiny muted">Accès réservé aux membres. En créant un compte, tu acceptes les règles de la communauté.</p></section><footer>© <span id="year"></span> The Roolio Family</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/app.js"></script></body></html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los Gitanos Criminal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#e8edf7;font:15px/1.5 system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:210px;background:#0d1320;border-right:3px solid #1f5fd0;padding:12px;flex:none}
+h1,h2{color:#3b82ff;line-height:1.2}h1{font-size:19px}
+nav a{display:block;color:inherit;text-decoration:none;padding:7px 10px;border-radius:5px}nav a.on{background:#1f5fd0}
+main{flex:1;min-width:0;padding:22px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+input,button{font:inherit;padding:8px 10px;border-radius:5px;border:1px solid #23304a;background:#0d1320;color:inherit}
+button{cursor:pointer;background:#1f5fd0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #23304a;padding:8px;text-align:left}
+@media(max-width:700px){body{display:block}nav{width:auto;display:flex;overflow-x:auto}nav h1{display:none}nav a{white-space:nowrap}}
+</style></head><body>
+<nav id="nav" hidden></nav><main id="main">Chargement…</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+function stuck(m){const el=document.getElementById("main");el.innerHTML="<h2>Le site est bloqué</h2><p></p><button>Se déconnecter</button>";el.querySelector("p").textContent=m;el.querySelector("button").onclick=()=>firebase.auth().signOut().then(()=>location.reload())}
+setTimeout(()=>{if(document.getElementById("main").textContent==="Chargement…")stuck("Aucune réponse de Firebase. Vérifie que Realtime Database est créée, que son adresse est la même que dans ce fichier, et qu’un bloqueur de publicités ne coupe pas la connexion.")},8000);
+firebase.initializeApp({
+  apiKey: "AIzaSyAlUe96iie4-uh9i1ACoMg20TfpgElUAZ8",
+  authDomain: "roolio-a3b46.firebaseapp.com",
+  databaseURL: "https://roolio-a3b46-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "roolio-a3b46",
+  appId: "1:821404603828:web:8bf990a95585ddcec88ee1"
+});
+const auth=firebase.auth(), db=firebase.database();
+const P={dashboard:["🏠","Dashboard"],tracker:["📋","Tracker",["Membre","Action","Date"]],pochons:["🛍️","Pochons",["Membre","Quantité","Date"]],stock:["📦","Stock",["Objet","Quantité","Lieu"]],transactions:["🔁","Transactions",["Libellé","Montant","Membre","Date"]],labo:["🧪","Labo",["Membre","Production","Quantité","Date"]],four:["🔥","Four",["Membre","Quantité","Montant","Date"]],stats:["📊","Stats"],quotas:["🎯","Quotas",["Membre","Objectif","Fait"]],blanchiment:["💵","Blanchiment",["Membre","Montant","Taux %","Date"]],paye:["💰","Paye",["Membre","Montant","Date"]],taxes:["🧾","Taxes",["Qui","Montant","Échéance","Payé ?"]],admin:["⚙️","Admin"],profil:["👤","Profil"]};
+let user,me,isAdmin=false,data={},members={},pseudo="",refs=[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fail=e=>alert("Action refusée : "+e.message);
+const listen=(path,fn)=>{const r=db.ref(path);r.on("value",s=>fn(s.val()),fail);refs.push(r)};
+const $=id=>document.getElementById(id);
+function login(){
+  nav.hidden=true;
+  main.innerHTML=`<h1>Los Gitanos Criminal</h1><form id="f"><input id="p" placeholder="Pseudo (inscription)"><input id="m" type="email" placeholder="E-mail" required><input id="w" type="password" placeholder="Mot de passe" minlength="6" required><button>Se connecter</button><button type="button" id="s">Créer un compte</button><button type="button" id="r">Mot de passe oublié</button></form>`;
+  $("r").onclick=()=>{if(!$("m").reportValidity()||!$("m").value)return alert("Écris d’abord ton e-mail.");auth.sendPasswordResetEmail($("m").value).then(()=>alert("Si ce compte existe, un e-mail vient d’être envoyé. Regarde aussi dans les spams.")).catch(fail)};
+  $("f").onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($("m").value,$("w").value).catch(fail)};
+  $("s").onclick=()=>{if(!$("f").reportValidity())return;pseudo=$("p").value.trim();if(!pseudo)return alert("Choisis un pseudo.");auth.createUserWithEmailAndPassword($("m").value,$("w").value).catch(err=>{if(err.code!=="auth/email-already-in-use")return fail(err);auth.signInWithEmailAndPassword($("m").value,$("w").value).catch(()=>alert("Ce compte existe déjà, mais ce mot de passe est refusé. Clique sur « Mot de passe oublié »."))})};
+}
+auth.onAuthStateChanged(async u=>{
+  refs.forEach(r=>r.off());refs=[];user=u;me=null;data={};members={};isAdmin=false;
+  if(!u)return login();
+  try{isAdmin=(await db.ref("admins/"+u.uid).once("value")).val()===true}catch(e){return stuck("La base refuse la lecture. Publie les règles de regles-firebase.json dans Realtime Database → Règles. ("+e.message+")")}
+  let loaded=false;
+  if(isAdmin)listen("membres",v=>{members=v||{};render()});
+  listen("membres/"+u.uid,v=>{
+    if(!v)return db.ref("membres/"+u.uid).set({pseudo:pseudo||u.email.split("@")[0],ok:false}).catch(fail);
+    me=v;
+    if((v.ok||isAdmin)&&!loaded){loaded=true;listen("data",d=>{data=d||{};render()})}
+    render();
+  });
+});
+function render(){
+  if(!user||!me)return;
+  if(!me.ok&&!isAdmin){nav.hidden=true;main.innerHTML=`<h2>Compte en attente</h2><p>Le chef doit valider ton accès.</p><button onclick="auth.signOut()">Se déconnecter</button>`;return}
+  const h=location.hash.slice(1),k=P[h]&&(h!=="admin"||isAdmin)?h:"dashboard",[ic,label,fields]=P[k];
+  const rows=Object.entries(data[k]||{});
+  nav.hidden=false;
+  nav.innerHTML="<h1>Los Gitanos Criminal</h1>"+Object.entries(P).filter(([id])=>id!=="admin"||isAdmin).map(([id,p])=>`<a href="#${id}" class="${id===k?"on":""}">${p[0]} ${p[1]}</a>`).join("");
+  // conserve la saisie en cours quand un autre membre modifie les données
+  const typed=[...main.querySelectorAll("#f input")].map(i=>i.value),same=main.dataset.page===k,focus=document.activeElement&&document.activeElement.name;
+  main.dataset.page=k;
+  let out=`<h2>${ic} ${label}</h2>`;
+  if(k==="dashboard"||k==="stats")out+=Object.entries(P).filter(([,p])=>p[2]).map(([id,p])=>`<p>${p[1]} : <b>${Object.keys(data[id]||{}).length}</b> ligne(s)</p>`).join("");
+  else if(k==="profil")out+=`<p>${esc(me.pseudo)} (${isAdmin?"chef":"membre"})<br>${esc(user.email)}</p><button onclick="auth.signOut()">Se déconnecter</button>`;
+  else if(k==="admin")out+=`<div class="wrap"><table>${Object.entries(members).map(([id,m])=>`<tr><td>${esc(m.pseudo)}</td><td>${m.ok?"Validé":"En attente"}</td><td><button data-m="${esc(id)}">${m.ok?"Retirer l’accès":"Valider"}</button></td></tr>`).join("")}</table></div>`;
+  else out+=`<form id="f">${fields.map((f,i)=>`<input name="c${i}" placeholder="${f}" aria-label="${f}" ${i?"":"required"}>`).join("")}<button>Ajouter</button></form><div class="wrap"><table><tr>${fields.map(f=>`<th>${f}</th>`).join("")}<th></th></tr>${rows.map(([id,r])=>`<tr>${fields.map((_,i)=>`<td>${esc(r["c"+i])}</td>`).join("")}<td><button data-d="${esc(id)}">Supprimer</button></td></tr>`).join("")}</table></div>`;
+  main.innerHTML=out;
+  const f=$("f");
+  if(f){
+    if(same){[...f.querySelectorAll("input")].forEach((i,n)=>i.value=typed[n]||"");if(focus&&f.elements[focus])f.elements[focus].focus()}
+    f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));f.reset();db.ref("data/"+k).push(v).catch(fail)};
+  }
+  main.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>confirm("Supprimer cette ligne ?")&&db.ref(`data/${k}/${b.dataset.d}`).remove().catch(fail));
+  main.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>db.ref(`membres/${b.dataset.m}/ok`).set(!members[b.dataset.m].ok).catch(fail));
+}
+addEventListener("hashchange",render);
+</script></body></html>
