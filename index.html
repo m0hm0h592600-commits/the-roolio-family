@@ -29,8 +29,8 @@ firebase.initializeApp({
   appId: "1:821404603828:web:8bf990a95585ddcec88ee1"
 });
 const auth=firebase.auth(), db=firebase.database();
-const P={dashboard:["🏠","Dashboard"],tracker:["📋","Tracker",["Membre","Action","Date"]],pochons:["🛍️","Pochons",["Membre","Quantité","Date"]],stock:["📦","Stock",["Objet","Quantité","Lieu"]],transactions:["🔁","Transactions",["Libellé","Montant","Membre","Date"]],labo:["🧪","Labo",["Membre","Production","Quantité","Date"]],four:["🔥","Four",["Membre","Quantité","Montant","Date"]],stats:["📊","Stats"],quotas:["🎯","Quotas",["Membre","Objectif","Fait"]],blanchiment:["💵","Blanchiment",["Membre","Montant","Taux %","Date"]],paye:["💰","Paye",["Membre","Montant","Date"]],taxes:["🧾","Taxes",["Qui","Montant","Échéance","Payé ?"]],admin:["⚙️","Admin"],profil:["👤","Profil"]};
-let user,me,isAdmin=false,data={},members={},pseudo="",refs=[];
+const P={dashboard:["🏠","Dashboard"],ventes:["💸","Mes ventes"],tracker:["📋","Tracker",["Membre","Action","Date"]],pochons:["🛍️","Pochons",["Membre","Quantité","Date"]],stock:["📦","Stock",["Objet","Quantité","Lieu"]],transactions:["🔁","Transactions",["Libellé","Montant","Membre","Date"]],labo:["🧪","Labo",["Membre","Production","Quantité","Date"]],four:["🔥","Four",["Membre","Quantité","Montant","Date"]],stats:["📊","Stats"],quotas:["🎯","Quotas",["Membre","Objectif","Fait"]],blanchiment:["💵","Blanchiment",["Membre","Montant","Taux %","Date"]],paye:["💰","Paye",["Membre","Montant","Date"]],taxes:["🧾","Taxes",["Qui","Montant","Échéance","Payé ?"]],admin:["⚙️","Admin"],profil:["👤","Profil"]};
+let user,me,isAdmin=false,data={},members={},ventes={},pseudo="",refs=[];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fail=e=>alert("Action refusée : "+e.message);
 const listen=(path,fn)=>{const r=db.ref(path);r.on("value",s=>fn(s.val()),fail);refs.push(r)};
@@ -43,7 +43,7 @@ function login(){
   $("s").onclick=()=>{if(!$("f").reportValidity())return;pseudo=$("p").value.trim();if(!pseudo)return alert("Choisis un pseudo.");auth.createUserWithEmailAndPassword($("m").value,$("w").value).catch(err=>{if(err.code!=="auth/email-already-in-use")return fail(err);auth.signInWithEmailAndPassword($("m").value,$("w").value).catch(()=>alert("Ce compte existe déjà, mais ce mot de passe est refusé. Clique sur « Mot de passe oublié »."))})};
 }
 auth.onAuthStateChanged(async u=>{
-  refs.forEach(r=>r.off());refs=[];user=u;me=null;data={};members={};isAdmin=false;
+  refs.forEach(r=>r.off());refs=[];user=u;me=null;data={};members={};ventes={};isAdmin=false;
   if(!u)return login();
   try{isAdmin=(await db.ref("admins/"+u.uid).once("value")).val()===true}catch(e){return stuck("La base refuse la lecture. Publie les règles de regles-firebase.json dans Realtime Database → Règles. ("+e.message+")")}
   let loaded=false;
@@ -51,7 +51,7 @@ auth.onAuthStateChanged(async u=>{
   listen("membres/"+u.uid,v=>{
     if(!v)return db.ref("membres/"+u.uid).set({pseudo:pseudo||u.email.split("@")[0],ok:false}).catch(fail);
     me=v;
-    if((v.ok||isAdmin)&&!loaded){loaded=true;listen("data",d=>{data=d||{};render()})}
+    if((v.ok||isAdmin)&&!loaded){loaded=true;listen("data",d=>{data=d||{};render()});listen(isAdmin?"ventes":"ventes/"+u.uid,d=>{ventes=(isAdmin?d:{[u.uid]:d||{}})||{};render()})}
     render();
   });
 });
@@ -67,6 +67,10 @@ function render(){
   main.dataset.page=k;
   let out=`<h2>${ic} ${label}</h2>`;
   if(k==="dashboard"||k==="stats")out+=Object.entries(P).filter(([,p])=>p[2]).map(([id,p])=>`<p>${p[1]} : <b>${Object.keys(data[id]||{}).length}</b> ligne(s)</p>`).join("");
+  else if(k==="ventes"){
+    const list=Object.entries(ventes).flatMap(([u,o])=>Object.entries(o).map(([id,v])=>({u,id,...v}))).sort((a,b)=>b.date-a.date);
+    out+=`<form id="v"><input name="montant" type="number" min="1" step="1" placeholder="Montant de la vente ($)" required><label><input name="propre" type="checkbox"> Argent propre (taxe de 30 % sur la commission)</label><button>Déclarer</button></form><div class="wrap"><table><tr><th>Membre</th><th>Vente</th><th>Argent</th><th>Commission</th><th>Taxe</th><th>Net</th><th>Statut</th><th></th></tr>${list.map(v=>{const c=Math.round(v.montant*30)/100,t=v.mode==="propre"?Math.round(c*30)/100:0;const b=(st,l)=>`<button data-v="${esc(v.u)}/${esc(v.id)}" data-st="${st}">${l}</button>`;return `<tr><td>${esc(v.pseudo)}</td><td>${esc(v.montant)} $</td><td>${esc(v.mode)}</td><td>${c} $</td><td>${t} $</td><td><b>${c-t} $</b></td><td>${esc(v.statut)}</td><td>${!isAdmin?"":v.statut==="attente"?b("validée","Valider")+" "+b("refusée","Refuser"):v.statut==="validée"?b("payée","Marquer payée"):""}</td></tr>`}).join("")}</table></div>`;
+  }
   else if(k==="profil")out+=`<p>${esc(me.pseudo)} (${isAdmin?"chef":"membre"})<br>${esc(user.email)}</p><button onclick="auth.signOut()">Se déconnecter</button>`;
   else if(k==="admin")out+=`<div class="wrap"><table>${Object.entries(members).map(([id,m])=>`<tr><td>${esc(m.pseudo)}</td><td>${m.ok?"Validé":"En attente"}</td><td><button data-m="${esc(id)}">${m.ok?"Retirer l’accès":"Valider"}</button></td></tr>`).join("")}</table></div>`;
   else out+=`<form id="f">${fields.map((f,i)=>`<input name="c${i}" placeholder="${f}" aria-label="${f}" ${i?"":"required"}>`).join("")}<button>Ajouter</button></form><div class="wrap"><table><tr>${fields.map(f=>`<th>${f}</th>`).join("")}<th></th></tr>${rows.map(([id,r])=>`<tr>${fields.map((_,i)=>`<td>${esc(r["c"+i])}</td>`).join("")}<td><button data-d="${esc(id)}">Supprimer</button></td></tr>`).join("")}</table></div>`;
@@ -76,6 +80,9 @@ function render(){
     if(same){[...f.querySelectorAll("input")].forEach((i,n)=>i.value=typed[n]||"");if(focus&&f.elements[focus])f.elements[focus].focus()}
     f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));f.reset();db.ref("data/"+k).push(v).catch(fail)};
   }
+  const v=$("v");
+  if(v)v.onsubmit=e=>{e.preventDefault();const o={pseudo:me.pseudo,montant:Number(v.elements.montant.value),mode:v.elements.propre.checked?"propre":"sale",statut:"attente",date:Date.now()};v.reset();db.ref("ventes/"+user.uid).push(o).catch(fail)};
+  main.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>db.ref(`ventes/${b.dataset.v}/statut`).set(b.dataset.st).catch(fail));
   main.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>confirm("Supprimer cette ligne ?")&&db.ref(`data/${k}/${b.dataset.d}`).remove().catch(fail));
   main.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>db.ref(`membres/${b.dataset.m}/ok`).set(!members[b.dataset.m].ok).catch(fail));
 }
