@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin — The Roolio Family</title>
+<title>Admin — Famille Roolio</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@ let currentTab = "semaines";
 
 /* ---------- Fonctions autonomes (n'existaient nulle part, plantaient
    silencieusement chaque action admin après l'écriture Firebase) ---------- */
-const VOLTA_LOGO_URL = "img/logo.png"; // ⚠️ à remplacer par l'URL publique du logo une fois le site déployé (Discord a besoin d'une URL absolue, pas d'un chemin relatif)
+const VOLTA_LOGO_URL = "img/logo.gif"; // ⚠️ à remplacer par l'URL publique du logo une fois le site déployé (Discord a besoin d'une URL absolue, pas d'un chemin relatif)
 const VOLTA_COLOR_STEEL = 0x6a3fa0;
 const VOLTA_COLOR_GOLD = 0x9b5de5;
 
@@ -39,7 +39,7 @@ async function envoyerWebhookEmbed(webhook, embed) {
   try {
     await fetch(webhook, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ embeds: [{ footer: { text: "THE ROOLIO FAMILY" }, timestamp: new Date().toISOString(), ...embed }] }),
+      body: JSON.stringify({ embeds: [{ footer: { text: "FAMILLE ROOLIO" }, timestamp: new Date().toISOString(), ...embed }] }),
     });
   } catch (e) { console.error("webhook KO", e.message); }
 }
@@ -236,7 +236,7 @@ async function genererBanniereResumeWeb(resume, nomSemaine) {
   const finalH = footerY + 35;
 
   ctx.textAlign = "center"; ctx.fillStyle = "#5a5a5a"; ctx.font = "15px Poppins";
-  ctx.fillText("THE ROOLIO FAMILY", W / 2, footerY);
+  ctx.fillText("FAMILLE ROOLIO", W / 2, footerY);
 
   const SCALE = 2;
   const finalCanvas = document.createElement("canvas");
@@ -493,7 +493,7 @@ async function bloquerSemaine(id, nom) {
     .map(([prenom, produits]) => `${prenom} — ${Object.entries(produits).map(([p, q]) => `${p} : ${q}`).join(", ")}`)
     .join("\n");
 
-  const texte = `📋 RÉSUMÉ — ${nom} — The Roolio Family\n` +
+  const texte = `📋 RÉSUMÉ — ${nom} — Famille Roolio\n` +
     `Actions : ${actions.length} (✅ ${reussites} / ❌ ${echecs})\n` +
     `Gains sale : ${formatMoney(gainsSale)}\n` +
     `Gains propre : ${formatMoney(gainsPropre)}\n` +

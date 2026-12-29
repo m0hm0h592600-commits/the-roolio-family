@@ -1,5 +1,5 @@
 /* ============================================================
-   THE ROOLIO FAMILY — app.js
+   FAMILLE ROOLIO — app.js
    Sidebar / topbar communs + items de navigation.
    ============================================================ */
 
@@ -90,8 +90,8 @@ async function initShell(activePage, pageTitle) {
     <div class="shell">
       <aside class="sidebar">
         <div class="sidebar-head">
-          <img src="${root}img/logo.gif" alt="The Roolio Family" class="sidebar-coin">
-          <div class="sidebar-logo"><span class="full">THE ROOLIO FAMILY</span></div>
+          <img src="${root}img/logo.gif" alt="Famille Roolio" class="sidebar-coin">
+          <div class="sidebar-logo"><span class="full">FAMILLE ROOLIO</span></div>
         </div>
         <nav class="nav">${navHtml}</nav>
         <div class="sidebar-foot">
@@ -103,7 +103,7 @@ async function initShell(activePage, pageTitle) {
       <div class="main">
         <div class="topbar">
           <div class="topbar-title">${pageTitle || ""}</div>
-          <div class="topbar-brand"><span class="coin">🪙</span> THE ROOLIO FAMILY</div>
+          <div class="topbar-brand"><span class="coin">🪙</span> FAMILLE ROOLIO</div>
         </div>
         <main class="content fade-in" id="content"></main>
       </div>

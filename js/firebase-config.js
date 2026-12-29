@@ -1,5 +1,5 @@
 /* ============================================================
-   THE ROOLIO FAMILY — firebase-config.js
+   FAMILLE ROOLIO — firebase-config.js
    Config Firebase + session + permissions.
 
    ⚠️ A REMPLIR : créez votre propre projet Firebase (gratuit) sur
@@ -15,7 +15,7 @@ const FIREBASE_CONFIG = {
   appId: "1:821404603828:web:8bf990a95585ddcec88ee1"
 };
 
-const NOM_GROUPE = "The Roolio Family";
+const NOM_GROUPE = "Famille Roolio";
 
 firebase.initializeApp(FIREBASE_CONFIG);
 const _base = firebase.database();
