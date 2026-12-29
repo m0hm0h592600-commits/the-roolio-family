@@ -90,7 +90,7 @@ async function initShell(activePage, pageTitle) {
     <div class="shell">
       <aside class="sidebar">
         <div class="sidebar-head">
-          <img src="${root}img/logo.png" alt="The Roolio Family" class="sidebar-coin">
+          <img src="${root}img/logo.gif" alt="The Roolio Family" class="sidebar-coin">
           <div class="sidebar-logo"><span class="full">THE ROOLIO FAMILY</span></div>
         </div>
         <nav class="nav">${navHtml}</nav>
