@@ -46,6 +46,7 @@ let MEMBRES = {};
 async function chargerMembres() {
   const sel = document.getElementById("selMembre");
   try {
+    await authReady;
     const snap = await db.ref("membres").once("value");
     const data = snap.val() || {};
     MEMBRES = data;
@@ -62,7 +63,7 @@ async function chargerMembres() {
     }
   } catch (e) {
     sel.innerHTML = '<option value="">Erreur de connexion Firebase</option>';
-    document.getElementById("errMsg").textContent = "Vérifiez la config Firebase (js/firebase-config.js).";
+    document.getElementById("errMsg").textContent = "Erreur : " + e.message;
   }
 }
 

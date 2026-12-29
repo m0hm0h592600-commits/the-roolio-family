@@ -22,10 +22,10 @@ const _base = firebase.database();
 // Données rangées dans "famille/" ; ".info" (état de connexion) reste à la racine.
 const db = { ref: p => _base.ref(p && p.startsWith(".info") ? p : "famille" + (p ? "/" + p : "")) };
 
-const authReady = new Promise(resolve => {
+const authReady = new Promise((resolve, reject) => {
   firebase.auth().onAuthStateChanged(user => {
     if (user) resolve(user);
-    else firebase.auth().signInAnonymously().then(cred => resolve(cred.user));
+    else firebase.auth().signInAnonymously().then(cred => resolve(cred.user)).catch(reject);
   });
 });
 
