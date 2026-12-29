@@ -41,8 +41,8 @@ body::before{
   content:"";
   position:fixed; inset:0;
   background:
-    linear-gradient(160deg, rgba(7,8,11,.94), rgba(7,8,11,.88) 40%, rgba(7,8,11,.96)),
-    url('../img/logo.gif') center / contain no-repeat fixed, #000;
+    linear-gradient(160deg, rgba(7,8,11,.62), rgba(7,8,11,.55) 40%, rgba(7,8,11,.72)),
+    url('../img/garage.jpg') center / cover no-repeat fixed, #000;
   z-index:-1;
 }
 body.login-body::before{
