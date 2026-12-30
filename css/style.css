@@ -48,7 +48,7 @@ body::before{
 body.login-body::before{
   background:
     linear-gradient(160deg, rgba(7,8,11,.25), rgba(7,8,11,.45) 55%, rgba(7,8,11,.7)),
-    url('../img/logo.gif') center / cover no-repeat fixed, #000;
+    url('../img/fond-connexion.gif') center / contain no-repeat fixed, #000;
 }
 
 a{color:inherit;text-decoration:none;}
