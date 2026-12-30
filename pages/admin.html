@@ -288,25 +288,27 @@ function fmtJJMM(ts) {
   const p = getParisParts(ts);
   return String(p.day).padStart(2, "0") + "/" + String(p.month).padStart(2, "0");
 }
-function nomAutoSemaine(debut, fin) { return "Semaine du " + fmtJJMM(debut) + " au " + fmtJJMM(fin); }
+function nomAutoSemaine(debut, fin) { return "Semaine du " + fmtJJMM(debut) + " au " + fmtJJMM(fin - 1); }
+/* Clôture : nuit de dimanche à lundi, à 00h00 (heure de Paris). */
+function jourParis(ts) {
+  const wd = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short" }).format(new Date(ts));
+  return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[wd];
+}
 function prochainesBornes(derniere) {
-  if (!derniere || !derniere.fin) {
-    // Pas de semaine précédente : ancre sur "maintenant" (dimanche 19h le plus récent).
-    const now = Date.now();
-    const p = getParisParts(now);
-    const wd = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short" }).format(new Date(now));
-    const weekday = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[wd];
-    let dimRef = ajouterJoursCivils(p.year, p.month, p.day, -weekday);
-    let debut = parisWallToUTC(dimRef.year, dimRef.month, dimRef.day, 19, 0, 0);
-    if (debut > now) { dimRef = ajouterJoursCivils(dimRef.year, dimRef.month, dimRef.day, -7); debut = parisWallToUTC(dimRef.year, dimRef.month, dimRef.day, 19, 0, 0); }
-    const dimSuivant = ajouterJoursCivils(dimRef.year, dimRef.month, dimRef.day, 7);
-    const fin = parisWallToUTC(dimSuivant.year, dimSuivant.month, dimSuivant.day, 19, 0, 0);
-    return { debut, fin, verrouAt: fin };
+  const ref = derniere && derniere.fin ? derniere.fin : Date.now();
+  const p = getParisParts(ref);
+  const wd = jourParis(ref);
+  let debut, jours;
+  if (derniere && derniere.fin) {
+    debut = derniere.fin;
+    jours = 7 + ((8 - wd) % 7); // toujours jusqu'à un lundi 00h00
+  } else {
+    const lundi = ajouterJoursCivils(p.year, p.month, p.day, -((wd + 6) % 7));
+    debut = parisWallToUTC(lundi.year, lundi.month, lundi.day, 0, 0, 0);
+    jours = 7 - ((wd + 6) % 7);
   }
-  const debut = derniere.fin;
-  const p = getParisParts(debut);
-  const dimSuivant = ajouterJoursCivils(p.year, p.month, p.day, 7);
-  const fin = parisWallToUTC(dimSuivant.year, dimSuivant.month, dimSuivant.day, 19, 0, 0);
+  const f = ajouterJoursCivils(p.year, p.month, p.day, jours);
+  const fin = parisWallToUTC(f.year, f.month, f.day, 0, 0, 0);
   return { debut, fin, verrouAt: fin };
 }
 /* Ouvre la semaine suivante après un blocage manuel, avec protection anti-doublon
@@ -379,7 +381,7 @@ function renderTabSemaines(body, list) {
       <div class="panel-head"><h2>Nouvelle semaine</h2></div>
       <div class="row"><input type="text" id="newSemaineNom" placeholder="Nom (ex: Semaine 2)">
       <button class="btn btn-primary" onclick="creerSemaine()">Créer</button></div>
-      <p class="small muted mt8">La semaine créée s'enchaîne automatiquement après la dernière semaine existante (7 jours, verrouillage le dimanche à 19h00). Laisse le nom vide pour un nom automatique.</p>
+      <p class="small muted mt8">La semaine créée s'enchaîne automatiquement après la dernière semaine existante (7 jours, verrouillage dans la nuit de dimanche à lundi à 00h00). Laisse le nom vide pour un nom automatique.</p>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>Semaines</h2></div>
